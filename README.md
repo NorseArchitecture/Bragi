@@ -43,7 +43,7 @@ dotnet build Bragi.slnx   # warnings are errors — a single warning fails
 dotnet test Bragi.slnx    # xUnit v3 + Shouldly on Microsoft.Testing.Platform
 ```
 
-Requires the .NET 11 preview SDK pinned by `global.json`. The realm builds standalone — it is its own clone target, not only a Bifröst submodule.
+Requires the .NET 11 SDK pinned by `global.json`. The realm builds standalone — it is its own clone target, not only a Bifröst submodule.
 
 ## Status
 
