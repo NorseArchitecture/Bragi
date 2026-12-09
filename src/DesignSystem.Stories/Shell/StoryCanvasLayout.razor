@@ -1,0 +1,46 @@
+@inherits LayoutComponentBase
+@using Microsoft.AspNetCore.Components.Routing
+@inject NavigationManager Navigation
+
+@*
+    The canvas guard. The host passes this as BlazingStoryApp.DefaultLayout, so it wraps every story in the
+    canvas iframe and nothing in the outer catalog. A story component that navigates (a form's success hop,
+    a link) would otherwise move the iframe off its story: the iframe is a live instance of the catalog app,
+    and its own router would handle the target. BlazingStory's own moves all target iframe.html and pass.
+
+    The lock renders only when interactive: the static HttpNavigationManager throws on a navigation lock, and
+    a static render has nothing to guard. Links that never ask .NET (target="_top", a forced load from markup)
+    are not stopped here -- see KNOWN-ISSUES.md.
+*@
+@if (RendererInfo.IsInteractive)
+{
+    <NavigationLock OnBeforeInternalNavigation="HoldInCanvas" />
+}
+@Body
+@if (_heldTarget is not null)
+{
+    <p class="story-canvas-notice" role="status" data-story-navigation="@_heldTarget">
+        Story catalog: this story would have navigated to <code>@_heldTarget</code>.
+    </p>
+}
+
+@code {
+    /// <summary>The last target the guard held, as the notice names it. Null when nothing is held.</summary>
+    string? _heldTarget;
+
+    /// <summary>
+    ///     Lets a canvas move through and clears the notice, so one story's notice never follows the reader
+    ///     into the next; prevents anything else and names it.
+    /// </summary>
+    void HoldInCanvas(LocationChangingContext context)
+    {
+        if (Navigation.StaysInCanvas(context.TargetLocation))
+        {
+            _heldTarget = null;
+            return;
+        }
+
+        context.PreventNavigation();
+        _heldTarget = Navigation.DescribeTarget(context.TargetLocation);
+    }
+}
