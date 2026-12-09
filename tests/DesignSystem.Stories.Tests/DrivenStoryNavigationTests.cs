@@ -128,13 +128,9 @@ public sealed class DrivenStoryNavigationTests : InteractiveBunitContext
 
 	// Register never transitions: its handler signs nobody in, so Success is an ordinary soft
 	// navigation to the server-resolved hop, not a forced reload -- correct for a real host. This
-	// assertion only proves that much; it does NOT prove the catalog is safe. A live BlazingStory
-	// iframe is its own running app instance, and a genuine NavigateTo from inside it resolves
-	// against the catalog's own routes -- reproduced live, 2026-08-11, the identical nested-doll
-	// symptom this file's own suppression tests exist to prevent. bUnit's BunitNavigationManager
-	// cannot see this: it captures the call instead of letting a real router act on it, which is
-	// exactly the gap that let this pass. Open, deferred, not fixed -- see KNOWN-ISSUES.md
-	// "Register: still open".
+	// fact pins that the component does exactly that and no more. Inside a live BlazingStory canvas
+	// the same navigation would move the iframe off its story; the canvas guard (StoryCanvasLayout)
+	// prevents it there, and StoryCanvasLayoutTests holds that half. See KNOWN-ISSUES.md.
 	[Fact]
 	async Task An_unpinned_driven_register_story_soft_navigates_and_never_transitions()
 	{
@@ -165,8 +161,8 @@ public sealed class DrivenStoryNavigationTests : InteractiveBunitContext
 	// Train 1 surfaces. TwoFactorForm, RecoveryCodeForm and ConfirmEmailChangePanel change the principal,
 	// so their Success arms begin a session transition the catalog suppresses and records -- the same lock
 	// Login carries. ForgotPassword and ResetPasswordForm change no principal: Success is an ordinary
-	// soft navigation, the Register shape, with the same live-iframe caveat (KNOWN-ISSUES.md), which is
-	// why the catalog stages no driven success story for either.
+	// soft navigation, the Register shape. The canvas guard holds it in a live canvas; the catalog
+	// still stages no driven success story for either, a content choice.
 	[Fact]
 	async Task A_two_factor_success_records_one_transition_and_no_history()
 	{
@@ -594,9 +590,9 @@ public sealed class DrivenStoryNavigationTests : InteractiveBunitContext
 			.ShouldBe("/Account/Manage/TwoFactorAuthentication?status=authenticator-verified");
 	}
 
-	// A rename touches no sign-in, so success is an ordinary soft navigation -- the Forgot Password shape, with the
-	// same live-iframe caveat (KNOWN-ISSUES.md), which is why the catalog stages no driven "Renamed" story and this
-	// fact holds the state over the page itself.
+	// A rename touches no sign-in, so success is an ordinary soft navigation -- the Forgot Password shape.
+	// The canvas guard holds it in a live canvas; the catalog stages no driven "Renamed" story, and this
+	// fact holds the component's own navigation over the page itself.
 	[Fact]
 	async Task A_passkey_rename_records_one_soft_navigation_to_the_updated_list()
 	{
@@ -870,15 +866,5 @@ public sealed class DrivenStoryNavigationTests : InteractiveBunitContext
 
 		story.Markup.ShouldContain("Manage your account");
 		story.Markup.ShouldContain("designer@example.com");
-	}
-
-	// Mirrors storyDriver.js: fill every text input the story exposes, in order. The driver also skips
-	// disabled inputs; callers with a read-only display field target the editable one directly.
-	static void Fill<TComponent>(IRenderedComponent<TComponent> story, params string[] values)
-		where TComponent : Microsoft.AspNetCore.Components.IComponent
-	{
-		var inputs = story.FindAll("fluent-text-input");
-		for (var index = 0; index < values.Length; index++)
-			inputs[index].Change(values[index]);
 	}
 }

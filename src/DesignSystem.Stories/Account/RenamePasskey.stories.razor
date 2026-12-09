@@ -3,9 +3,10 @@
 <Stories TComponent="RenamePasskey">
     @* The page loads "Work laptop" through its server-shaped rename id and opens the form on the stored name. A
        rename touches no sign-in, so success is an ordinary soft navigation to the passkey list -- the Forgot
-       Password shape, with the same live-iframe caveat (KNOWN-ISSUES.md) -- so no driven success story is staged;
-       DrivenStoryNavigationTests holds that navigation. The StoryDriver fills every text input with its Email
-       value, and the name is the form's only text input -- so Email carries the name. *@
+       Password shape. In the canvas the guard (StoryCanvasLayout) holds it and names the target; no driven
+       success story is staged, and DrivenStoryNavigationTests holds that navigation. The StoryDriver fills
+       every text input with its Email value, and the name is the form's only text input -- so Email carries
+       the name. *@
     <Story Name="Default">
         <Template>
             <LayoutView Layout="typeof(ManageLayout)">

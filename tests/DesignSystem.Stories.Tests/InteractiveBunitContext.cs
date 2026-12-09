@@ -23,4 +23,14 @@ public abstract class InteractiveBunitContext : BunitContext
 		SetRendererInfo(new("Server", true));
 		return base.Render(renderFragment);
 	}
+
+	// Mirrors storyDriver.js: fill every text input the story exposes, in order. The driver also skips
+	// disabled inputs; callers with a read-only display field target the editable one directly.
+	protected static void Fill<TComponent>(IRenderedComponent<TComponent> story, params string[] values)
+		where TComponent : IComponent
+	{
+		var inputs = story.FindAll("fluent-text-input");
+		for (var index = 0; index < values.Length; index++)
+			inputs[index].Change(values[index]);
+	}
 }

@@ -155,8 +155,8 @@ The Train 3 pages render their own fallback line for a fault ("Your authenticato
 "Your recovery codes could not be generated.", …) with no correlation reference; Rename Passkey's form keeps the
 reference in its summary. Enable Authenticator under `TwoFactorDisabled` answers the recovery-code handoff hop,
 `/Account/Manage/ShowRecoveryCodes?handoff=story-handoff`, since that account holds no codes; no story stages it,
-because it renders identically to "Verified". Three states have no story, because the canvas cannot reach them
-without navigating out of the story: the handoff page's own reveal and its fault (the handoff rides the query, and
+because it renders identically to "Verified". Three states have no story, because each rides a navigation and the
+canvas holds a story on its story: the handoff page's own reveal and its fault (the handoff rides the query, and
 the page strips it by navigating), and a passkey rename's success (a soft navigation, the Forgot Password shape).
 `DrivenStoryNavigationTests` holds all three, over the page itself and the fake's own handoff hop.
 
