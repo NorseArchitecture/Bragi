@@ -71,9 +71,13 @@ The characterization test is inverted, exactly as its own comment promised: `Dri
 
 ### Register: still open — a third mechanism (2026-08-11)
 
-**Reproduced live, twice, deliberately.** `Register → Default` (ambient `Success`), submitted with a fresh email inside a real `Hosting.Stories.Server`/`Hosting.Stories.Client` pair: within ~500ms the story iframe's own `contentWindow.location.href` becomes the catalog's root path, and a second, fully-booted `Blazing Story` shell renders inside the preview pane, landing on "Scenarios" — the identical symptom this entire entry is about.
+**Re-verified 2026-12-08 on the Interactive Server host.** Same method as below, headless Chromium against `Hosting.Stories` run locally: `Register → Default`, filled with a fresh email and matching passwords, then submitted. The canvas iframe fired no `beforeunload` or `pagehide`. It pushed `history.pushState` to `/`, then to `/?path=/custom/scenarios`, and within 500ms the iframe held a full catalog sidebar (187 `.navigation-tree`/`.sidebar .explorer-menu` matches, zero story forms). It stayed that way for the whole 4-second sample. The mechanism and the symptom are unchanged by the hosting move.
 
-**Why this isn't the same bug, and why the seam doesn't cover it:** Register's continuation is `Navigation.NavigateTo(result.NextUrl)` — no `forceLoad`, an honest soft navigation. In a real host, that is completely correct: it takes the user to the app root. Inside BlazingStory, each story preview iframe is a **live instance of the same WASM app** (`Hosting.Stories.Client`), scoped to story-preview mode only via the `viewMode=story&id=...` query on `iframe.html`. That scoping holds on the initial render. It does not survive a genuine client-side `NavigateTo` from a component inside it: the iframe's own router resolves the target path against its own route table, which is the catalog's own routes — landing on the catalog root, not anywhere Register intended.
+The same soft navigation affects the two other undriven success paths, without the nested shell. `Forgot Password → Default` leaves the story for `/Account/ForgotPasswordConfirmation`, and `Reset Password → Default` for `/Account/ResetPasswordConfirmation`. In both, the canvas ends with no story form and no catalog shell. No driven story reaches any of the three (`ForgotPassword.stories.razor` already records why), so this happens only when a reader submits a playground form by hand.
+
+**Reproduced live, twice, deliberately.** `Register → Default` (ambient `Success`), submitted with a fresh email inside the then-WASM `Hosting.Stories.Server`/`Hosting.Stories.Client` pair (the host has been the single Interactive Server `Hosting.Stories` since 2026-08-22): within ~500ms the story iframe's own `contentWindow.location.href` becomes the catalog's root path, and a second, fully-booted `Blazing Story` shell renders inside the preview pane, landing on "Scenarios" — the identical symptom this entire entry is about.
+
+**Why this isn't the same bug, and why the seam doesn't cover it:** Register's continuation is `Navigation.NavigateTo(result.NextUrl)` — no `forceLoad`, an honest soft navigation. In a real host, that is completely correct: it takes the user to the app root. Inside BlazingStory, each story preview iframe is a **live instance of the same Blazor app** (`Hosting.Stories`), scoped to story-preview mode only via its `viewMode=story&id=...` query. That scoping holds on the initial render. It does not survive a genuine client-side `NavigateTo` from a component inside it: the iframe's own router resolves the target path against its own route table, which is the catalog's own routes — landing on the catalog root, not anywhere Register intended.
 
 **Why the earlier "zero events" verification missed it:** the Investigation trail method below (and the automated sweep run at this gate's close) hooks `beforeunload`/`pagehide`/`submit`/`requestSubmit` — the signatures of a **forced** document reload. A `pushState`-based client-side route change inside a live SPA never fires any of those events; that is the entire point of a soft navigation. The method is sound for what it was built to catch (mechanisms 1 and 2, both forced reloads) and structurally incapable of catching this one. The original browser-confirmation pass for this entry claimed Register's path was clean on exactly this basis — that claim was wrong, and has been removed below; the corrected findings replace it.
 
@@ -81,7 +85,7 @@ The characterization test is inverted, exactly as its own comment promised: `Dri
 
 ### Browser confirmation (2026-08-11)
 
-Ran the Investigation trail method below for real, against a freshly built `Hosting.Stories.Server`/`Hosting.Stories.Client` pair, hooking `beforeunload`/`pagehide`/`submit`/`requestSubmit` in the top frame **and** every iframe via `addInitScript`:
+Ran the Investigation trail method below for real, against a freshly built, then-WASM `Hosting.Stories.Server`/`Hosting.Stories.Client` pair, hooking `beforeunload`/`pagehide`/`submit`/`requestSubmit` in the top frame **and** every iframe via `addInitScript`:
 
 - **Cold loads, all eight driven stories** (`Login → Locked Out/Invalid Credentials/Validation Errors/Not Allowed`, `Register → Validation Errors/Email Taken/Invalid Password`, `Logout → Sign-out Failed`) — zero `beforeunload`/`pagehide`/`submit`/`requestSubmit` events, in either frame. Every story iframe's `contentWindow.location.href` stayed on its own `viewMode=story&id=...` URL — no nested catalog boot on cold load, for any story, including `Register → Default`.
 - **Sibling re-entry** (`Login → Locked Out` → `Login → Invalid Credentials` → back to `Locked Out`, the exact sequence mechanism 2 needed) — zero events.
@@ -102,7 +106,3 @@ ilspycmd -t "BlazingStory.Internals.Components.Layouts.PooledIFrame" <path-to-Bl
 ```
 
 (`ilspycmd` is installed as a global .NET tool in this dev environment.) The pool's JS is not in the DLL — it is a plain file under the package's `staticwebassets/` folder.
-
-### Ruled out, do not re-attempt
-
-**`data-enhance="false"` on the `EditForm`** (theory: Blazor's enhanced navigation was intercepting the submit). `Hosting.Stories.Client` uses `WebAssemblyHostBuilder.CreateDefault()`, which ships `blazor.webassembly.js`. Enhanced navigation and the `data-enhance` opt-out are exclusively `blazor.web.js` features and do not exist in this hosting model. The attribute rendered correctly but was inert; 10/10 stress-test repro still failed identically.

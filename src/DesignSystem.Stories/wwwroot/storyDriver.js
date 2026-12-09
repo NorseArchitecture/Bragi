@@ -1,6 +1,6 @@
 // Story-side play function: find the story's form, optionally fill its text/password inputs, submit.
 // FluentUI Blazor components may project their native <input> into a shadow root, so the search
-// descends one shadow level; the retry loop absorbs WASM canvas settling and web-component upgrade.
+// descends one shadow level; the retry loop absorbs canvas settling and web-component upgrade.
 const maxTries = 40;
 const delayMs = 50;
 const minimumSettleMs = 500;
@@ -104,7 +104,7 @@ export async function drive(root, fill, email, password, newPassword) {
 			// the submit event (shadow-rooted invalid controls aren't focusable) — Blazilla owns
 			// validation in this catalog, the browser doesn't.
 			form.noValidate = true;
-			// requestSubmit() races Blazor's own submit interception (the WASM interactive delegator
+			// requestSubmit() races Blazor's own submit interception (the interactive event delegator
 			// and/or enhanced-navigation's own listener) -- whichever attaches to the form first wins.
 			// If neither has attached yet, the browser's native default action fires: a real navigation
 			// that escapes the story's iframe and boots the whole catalog inside it. This capture-phase
