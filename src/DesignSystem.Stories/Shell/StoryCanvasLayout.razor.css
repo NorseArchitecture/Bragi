@@ -1,9 +1,21 @@
+/*
+	Pinned to the bottom of the canvas viewport. BlazingStory's canvas body is overflow: hidden and most stories
+	fill its height, so a notice left in the flow after the story sits below the fold, where a reader cannot
+	scroll to it. The surface and text tokens keep it legible over whatever the story painted there.
+*/
 .story-canvas-notice {
+	background: var(--color-semantic-surface);
 	border: 1px dashed var(--color-neutral-500);
 	border-radius: var(--radius-sm);
+	bottom: var(--spacing-4);
+	color: var(--color-semantic-text);
 	font-size: var(--font-size-sm);
-	margin: var(--spacing-4);
+	left: var(--spacing-4);
+	margin: 0;
 	padding: var(--spacing-2) var(--spacing-3);
+	position: fixed;
+	right: var(--spacing-4);
+	z-index: 1000;
 }
 
 .story-canvas-notice code {
